@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Kalkulator Slip Gaji</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      line-height: 1.4;
+    }
+
+    /* Header */
+    .header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin: 0;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .btn-pill {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-pill.warn {
+      background: var(--warning);
+      border-color: var(--warning);
+      color: #fff;
+    }
+
+    .btn-pill.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: #1e293b;
+      padding: 0 8px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: #94a3b8;
+      padding: 10px 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      border-bottom-color: #38bdf8;
+    }
+
+    /* Container & Cards */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .badge-bar {
+      width: 4px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .badge-bar.orange { background: var(--warning); }
+    .badge-bar.red { background: var(--danger); }
+    .badge-bar.green { background: var(--success); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .sub-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+
+    .sub-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .sub-box-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .sub-box-total {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .sub-box-total.orange { color: var(--warning); }
+    .sub-box-total.red { color: var(--danger); }
+
+    .btn-mini {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-mini.warn {
+      background: var(--warning-soft);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .btn-mini.accent {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Hidden base overtime formula container (kept in DOM for logic sync, invisible on screen) */
+    #hidden-overtime-formula-box {
+      display: none !important;
+      visibility: hidden !important;
+      height: 0 !important;
+      overflow: hidden !important;
+    }
+
+    /* Summary Rows */
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      font-size: 13px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-row strong {
+      font-weight: 700;
+    }
+
+    /* Sticky Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 60;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.25);
+    }
+
+    .net-label {
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      color: #94a3b8;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .net-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: #34d399;
+    }
+
+    .bottom-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-bottom {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-bottom.secondary {
+      background: #334155;
+      color: #fff;
+    }
+
+    .btn-bottom.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Slip Preview */
+    .slip-paper {
+      background: #fff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 12.5px;
+    }
+
+    .slip-head {
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .slip-head h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .slip-head p {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .slip-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 12px;
+    }
+
+    .slip-section-title {
+      font-weight: 800;
+      font-size: 12px;
+      text-transform: uppercase;
+      background: #f1f5f9;
+      padding: 5px 8px;
+      margin: 10px 0 6px;
+      border-radius: 4px;
+    }
+
+    .slip-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 4px;
+    }
+
+    .slip-total {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px;
+      margin-top: 8px;
+      background: #0f172a;
+      color: #fff;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    /* History */
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media print {
+      .header, .tabs, .bottom-bar, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      #panel-slip {
+        display: block !important;
+      }
+      .slip-paper {
+        border: 1px solid #000;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">Rp</div>
+        <div>
+          <h1 class="brand-title">Kalkulator Slip Gaji</h1>
+          <p class="brand-sub">Otomatis Sinkron • Shift & Lembur Real-Time</p>
+        </div>
+      </div>
+    </div>
+    <div class="action-bar">
+      <button type="button" class="btn-pill warn" onclick="resetShiftDanLembur()">Reset Shift & Lembur (0)</button>
+      <button type="button" class="btn-pill" onclick="resetSemuaDefault()">Reset Default</button>
+      <button type="button" class="btn-pill primary" onclick="simpanRiwayat()">Simpan Slip</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tab-calc" onclick="switchTab('calc')">Kalkulator</button>
+    <button type="button" class="tab-btn" id="tab-slip" onclick="switchTab('slip')">Pratinjau Slip</button>
+    <button type="button" class="tab-btn" id="tab-history" onclick="switchTab('history')">Riwayat (<span id="history-count">0</span>)</button>
+  </div>
+
+  <div class="container">
+
+    <!-- PANEL 1: KALKULATOR -->
+    <div id="panel-calc" class="tab-panel active">
+
+      <!-- Identitas Karyawan -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="badge-bar"></span> Identitas & Periode</h2>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="namaKaryawan">Nama Karyawan</label>
+            <input type="text" id="namaKaryawan" value="Karyawan" oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+          </div>
+          <div class="field">
+            <label for="nikKaryawan">NIK / Bagian</label>
+            <input type="text" id="nikKaryawan" value="Produksi" oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+          </div>
+        </div>
+        <div class="field" style="margin-top: 10px;">
+          <label for="periodeGaji">Periode Gaji</label>
+          <input type="text" id="periodeGaji" value="Desember 2026" oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+        </div>
+      </div>
+
+      <!-- Pendapatan Tetap -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="badge-bar green"></span> Pendapatan Tetap</h2>
+          <span class="sub-box-total" id="dispTotalTetap" style="color: var(--success);">Rp 0</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="gajiPokok">Gaji Pokok (Rp)</label>
+            <input type="number" inputmode="numeric" id="gajiPokok" value="9737000"
+              oninput="onPendapatanTetapChange()" onchange="onPendapatanTetapChange()" onkeyup="onPendapatanTetapChange()" />
+          </div>
+          <div class="field">
+            <label for="tjKinerja">Tunjangan Kinerja (Rp)</label>
+            <input type="number" inputmode="numeric" id="tjKinerja" value="230000"
+              oninput="onPendapatanTetapChange()" onchange="onPendapatanTetapChange()" onkeyup="onPendapatanTetapChange()" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 10px;">
+          <div class="field">
+            <label for="tjAnakIstri">Tunjangan Anak & Istri (Rp)</label>
+            <input type="number" inputmode="numeric" id="tjAnakIstri" value="150000"
+              oninput="onPendapatanTetapChange()" onchange="onPendapatanTetapChange()" onkeyup="onPendapatanTetapChange()" />
+          </div>
+          <div class="field">
+            <label for="tjTransport">Tunjangan Transport (Rp)</label>
+            <input type="number" inputmode="numeric" id="tjTransport" value="388500"
+              oninput="onPendapatanTetapChange()" onchange="onPendapatanTetapChange()" onkeyup="onPendapatanTetapChange()" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 10px;">
+          <label for="tunjanganLain">Tunjangan Lain / Makan / Jabatan (Rp)</label>
+          <input type="number" inputmode="numeric" id="tunjanganLain" value="0"
+            oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+        </div>
+        <div class="hint">Mengubah Gaji Pokok, Tj. Kinerja, Tj. Anak Istri, atau Tj. Transport otomatis menyinkronkan tarif lembur per jam.</div>
+      </div>
+
+      <!-- Tunjangan Shift -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="badge-bar"></span> Tunjangan Shift</h2>
+          <span class="sub-box-total" id="dispTotalShift">Rp 0</span>
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-box-head">
+            <span class="sub-box-title">Shift 2</span>
+            <span class="sub-box-total" id="dispSubShift2">Rp 0</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="hariShift2">Jumlah Hari Shift 2</label>
+              <input type="number" inputmode="decimal" step="any" id="hariShift2" value="0"
+                oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+            </div>
+            <div class="field">
+              <label for="tarifShift2">Tarif / Hari (Rp)</label>
+              <input type="number" inputmode="numeric" id="tarifShift2" value="9400"
+                oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-box-head">
+            <span class="sub-box-title">Shift 3</span>
+            <span class="sub-box-total" id="dispSubShift3">Rp 0</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="hariShift3">Jumlah Hari Shift 3</label>
+              <input type="number" inputmode="decimal" step="any" id="hariShift3" value="0"
+                oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+            </div>
+            <div class="field">
+              <label for="tarifShift3">Tarif / Hari (Rp)</label>
+              <input type="number" inputmode="numeric" id="tarifShift3" value="10400"
+                oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pengaturan Lembur -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="badge-bar orange"></span> Perhitungan Lembur</h2>
+          <button type="button" class="btn-mini warn" onclick="resetLemburSaja()">Reset Jam (0)</button>
+        </div>
+
+        <!-- Hidden Base Hourly Rate Formula Box (logic runs in background, completely hidden from UI) -->
+        <div id="hidden-overtime-formula-box" aria-hidden="true">
+          <input type="number" id="baseOvertimeRateHidden" value="64582" readonly />
+        </div>
+
+        <!-- OT Senin - Jumat -->
+        <div class="sub-box">
+          <div class="sub-box-head">
+            <span class="sub-box-title">a. OT Senin – Jumat</span>
+            <span class="sub-box-total orange" id="dispSubOt1">Rp 0</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="jamOt1">Jam Lembur (Desimal / JJ:MM)</label>
+              <input type="text" id="jamOt1" value="0" placeholder="0 atau 1:30"
+                oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+            </div>
+            <div class="field">
+              <label for="tarifOt1">Harga / Jam (Rp)</label>
+              <input type="number" inputmode="numeric" id="tarifOt1" value="64582"
+                oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- OT Sabtu & Minggu -->
+        <div class="sub-box">
+          <div class="sub-box-head">
+            <span class="sub-box-title">b. OT Sabtu & Minggu</span>
+            <span class="sub-box-total orange" id="dispSubOt2">Rp 0</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="jamOt2">Jam Lembur (Desimal / JJ:MM)</label>
+              <input type="text" id="jamOt2" value="0" placeholder="0 atau 2:30"
+                oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+            </div>
+            <div class="field">
+              <label for="tarifOt2">Harga / Jam (Rp)</label>
+              <input type="number" inputmode="numeric" id="tarifOt2" value="64582"
+                oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- OT Libur Nasional -->
+        <div class="sub-box">
+          <div class="sub-box-head">
+            <span class="sub-box-title">c. OT Libur Nasional</span>
+            <span class="sub-box-total orange" id="dispSubOt3">Rp 0</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="jamOt3">Jam Lembur (Desimal / JJ:MM)</label>
+              <input type="text" id="jamOt3" value="0" placeholder="0 atau 4:00"
+                oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+            </div>
+            <div class="field">
+              <label for="tarifOt3">Harga / Jam (Rp)</label>
+              <input type="number" inputmode="numeric" id="tarifOt3" value="64582"
+                oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+          <span>Total Jam Lembur: <strong id="dispTotalJamOt">0 jam</strong></span>
+          <span>Total Upah Lembur: <strong id="dispTotalOt" style="color: var(--warning);">Rp 0</strong></span>
+        </div>
+      </div>
+
+      <!-- Potongan BPJS & Serikat -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="badge-bar red"></span> Potongan BPJS & Serikat</h2>
+          <button type="button" class="btn-mini accent" onclick="hitungOtomatisBpjs()">Hitung Otomatis BPJS</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="potBpjsKes">BPJS Kesehatan (1%)</label>
+            <input type="number" inputmode="numeric" id="potBpjsKes" value="97370"
+              oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+          </div>
+          <div class="field">
+            <label for="potBpjsJht">BPJS TK - JHT (2%)</label>
+            <input type="number" inputmode="numeric" id="potBpjsJht" value="194740"
+              oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 10px;">
+          <div class="field">
+            <label for="potBpjsJp">BPJS TK - JP (1%)</label>
+            <input type="number" inputmode="numeric" id="potBpjsJp" value="97370"
+              oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+          </div>
+          <div class="field">
+            <label for="potSerikat">Iuran Serikat Pekerja (Rp)</label>
+            <input type="number" inputmode="numeric" id="potSerikat" value="30000"
+              oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 10px;">
+          <label for="potLain">Potongan Koperasi / Lain-lain (Rp)</label>
+          <input type="number" inputmode="numeric" id="potLain" value="0"
+            oninput="recalculateAll()" onchange="recalculateAll()" onkeyup="recalculateAll()" />
+        </div>
+
+        <div class="summary-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+          <span>Total Potongan</span>
+          <strong id="dispTotalPotongan" style="color: var(--danger);">Rp 0</strong>
+        </div>
+      </div>
+
+      <!-- Ringkasan Cepat -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="badge-bar"></span> Ringkasan Total Gaji</h2>
+        </div>
+        <div class="summary-row">
+          <span>Pendapatan Tetap</span>
+          <strong id="sumTetap">Rp 0</strong>
+        </div>
+        <div class="summary-row">
+          <span>Tunjangan Shift (Shift 2 + Shift 3)</span>
+          <strong id="sumShift">Rp 0</strong>
+        </div>
+        <div class="summary-row">
+          <span>Total Upah Lembur</span>
+          <strong id="sumLembur">Rp 0</strong>
+        </div>
+        <div class="summary-row">
+          <span>Total Pendapatan Kotor (Bruto)</span>
+          <strong id="sumBruto" style="color: var(--accent);">Rp 0</strong>
+        </div>
+        <div class="summary-row">
+          <span>Total Potongan</span>
+          <strong id="sumPotongan" style="color: var(--danger);">- Rp 0</strong>
+        </div>
+        <div class="summary-row" style="font-size: 15px; padding-top: 10px;">
+          <strong>GAJI BERSIH DITERIMA</strong>
+          <strong id="sumBersih" style="color: var(--success);">Rp 0</strong>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PANEL 2: PRATINJAU SLIP -->
+    <div id="panel-slip" class="tab-panel">
+      <div class="card no-print" style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 12.5px; font-weight: 600;">Pratinjau Slip Gaji Siap Cetak</span>
+        <button type="button" class="btn-mini accent" onclick="window.print()">Cetak / Simpan PDF</button>
+      </div>
+
+      <div class="slip-paper" id="slipContent">
+        <div class="slip-head">
+          <h2>SLIP GAJI KARYAWAN</h2>
+          <p id="slipPeriodeText">Periode: Desember 2026</p>
+        </div>
+
+        <div class="slip-meta">
+          <div><strong>Nama:</strong> <span id="slipNamaText">Karyawan</span></div>
+          <div><strong>NIK / Bagian:</strong> <span id="slipNikText">Produksi</span></div>
+        </div>
+
+        <div class="slip-section-title">A. Pendapatan</div>
+        <div class="slip-line"><span>Gaji Pokok</span><span id="slipGajiPokok">Rp 0</span></div>
+        <div class="slip-line"><span>Tunjangan Kinerja</span><span id="slipTjKinerja">Rp 0</span></div>
+        <div class="slip-line"><span>Tunjangan Anak & Istri</span><span id="slipTjAnakIstri">Rp 0</span></div>
+        <div class="slip-line"><span>Tunjangan Transport</span><span id="slipTjTransport">Rp 0</span></div>
+        <div class="slip-line"><span>Tunjangan Lain-lain</span><span id="slipTjLain">Rp 0</span></div>
+        <div class="slip-line"><span>Shift 2 (<span id="slipShift2Detail">0 hr x Rp 9.400</span>)</span><span id="slipShift2Val">Rp 0</span></div>
+        <div class="slip-line"><span>Shift 3 (<span id="slipShift3Detail">0 hr x Rp 10.400</span>)</span><span id="slipShift3Val">Rp 0</span></div>
+        <div class="slip-line"><span>OT Senin – Jumat (<span id="slipOt1Detail">0 jam</span>)</span><span id="slipOt1Val">Rp 0</span></div>
+        <div class="slip-line"><span>OT Sabtu & Minggu (<span id="slipOt2Detail">0 jam</span>)</span><span id="slipOt2Val">Rp 0</span></div>
+        <div class="slip-line"><span>OT Libur Nasional (<span id="slipOt3Detail">0 jam</span>)</span><span id="slipOt3Val">Rp 0</span></div>
+        <div class="slip-line" style="border-top: 1px solid #cbd5e1; margin-top: 4px; padding-top: 6px; font-weight: 700;">
+          <span>Total Pendapatan (Bruto)</span>
+          <span id="slipTotalBruto">Rp 0</span>
+        </div>
+
+        <div class="slip-section-title">B. Potongan</div>
+        <div class="slip-line"><span>BPJS Kesehatan (1%)</span><span id="slipPotBpjsKes">Rp 0</span></div>
+        <div class="slip-line"><span>BPJS TK - JHT (2%)</span><span id="slipPotBpjsJht">Rp 0</span></div>
+        <div class="slip-line"><span>BPJS TK - JP (1%)</span><span id="slipPotBpjsJp">Rp 0</span></div>
+        <div class="slip-line"><span>Iuran Serikat Pekerja</span><span id="slipPotSerikat">Rp 0</span></div>
+        <div class="slip-line"><span>Potongan Lain-lain</span><span id="slipPotLain">Rp 0</span></div>
+        <div class="slip-line" style="border-top: 1px solid #cbd5e1; margin-top: 4px; padding-top: 6px; font-weight: 700;">
+          <span>Total Potongan</span>
+          <span id="slipTotalPotongan">Rp 0</span>
+        </div>
+
+        <div class="slip-total">
+          <span>GAJI DIBAYARKAN</span>
+          <span id="slipGajiBersih">Rp 0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: RIWAYAT -->
+    <div id="panel-history" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="badge-bar"></span> Riwayat Slip Tersimpan</h2>
+          <button type="button" class="btn-mini" onclick="hapusSemuaRiwayat()">Hapus Semua</button>
+        </div>
+        <div id="historyList">
+          <p class="hint">Belum ada slip yang disimpan.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Sticky Bottom Bar -->
+  <div class="bottom-bar">
+    <div>
+      <div class="net-label">GAJI DIBAYAR</div>
+      <div class="net-value" id="bottomNetPay">Rp 0</div>
+    </div>
+    <div class="bottom-actions">
+      <button type="button" class="btn-bottom secondary" onclick="tutupKeyboard()">Tutup Keyboard</button>
+      <button type="button" class="btn-bottom primary" onclick="switchTab('slip')">Lihat Slip →</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "slip_gaji_v8_sync";
+    const HISTORY_KEY = "slip_gaji_history_v8_sync";
+
+    const DEFAULT_STATE = {
+      namaKaryawan: "Karyawan",
+      nikKaryawan: "Produksi",
+      periodeGaji: "Desember 2026",
+      gajiPokok: 9737000,
+      tjKinerja: 230000,
+      tjAnakIstri: 150000,
+      tjTransport: 388500,
+      tunjanganLain: 0,
+      hariShift2: 0,
+      tarifShift2: 9400,
+      hariShift3: 0,
+      tarifShift3: 10400,
+      jamOt1: "0",
+      tarifOt1: 64582,
+      jamOt2: "0",
+      tarifOt2: 64582,
+      jamOt3: "0",
+      tarifOt3: 64582,
+      potBpjsKes: 97370,
+      potBpjsJht: 194740,
+      potBpjsJp: 97370,
+      potSerikat: 30000,
+      potLain: 0
+    };
+
+    function formatRupiah(num) {
+      const val = Math.round(Number(num) || 0);
+      return "Rp " + val.toLocaleString("id-ID");
+    }
+
+    function parseNum(id) {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      const raw = String(el.value || "").replace(/,/g, ".").trim();
+      const parsed = parseFloat(raw);
+      return isNaN(parsed) ? 0 : parsed;
+    }
+
+    // Mendukung format desimal (1.5) maupun format jam:menit (1:30)
+    function parseJamLembur(id) {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      const raw = String(el.value || "").trim();
+      if (!raw) return 0;
+
+      if (raw.includes(":")) {
+        const parts = raw.split(":");
+        const jam = parseFloat(parts[0]) || 0;
+        const menit = parseFloat(parts[1]) || 0;
+        return jam + (menit / 60);
+      }
+
+      const normalized = raw.replace(/,/g, ".");
+      const parsed = parseFloat(normalized);
+      return isNaN(parsed) ? 0 : parsed;
+    }
+
+    // Rumus: (Gaji Pokok + Tj. Kinerja + Tj. Anak Istri + Tj. Transport + 344400) / 168
+    function hitungTarifDasarLembur() {
+      const gp = parseNum("gajiPokok");
+      const tk = parseNum("tjKinerja");
+      const tai = parseNum("tjAnakIstri");
+      const tt = parseNum("tjTransport");
+      const dasar = Math.floor((gp + tk + tai + tt + 344400) / 168);
+      const hiddenEl = document.getElementById("baseOvertimeRateHidden");
+      if (hiddenEl) hiddenEl.value = dasar;
+      return dasar;
+    }
+
+    // Dipanggil setiap kali komponen pendapatan tetap berubah
+    function onPendapatanTetapChange() {
+      const tarifBaru = hitungTarifDasarLembur();
+      document.getElementById("tarifOt1").value = tarifBaru;
+      document.getElementById("tarifOt2").value = tarifBaru;
+      document.getElementById("tarifOt3").value = tarifBaru;
+      recalculateAll();
+    }
+
+    function hitungOtomatisBpjs() {
+      const gp = parseNum("gajiPokok");
+      document.getElementById("potBpjsKes").value = Math.round(gp * 0.01);
+      document.getElementById("potBpjsJht").value = Math.round(gp * 0.02);
+      document.getElementById("potBpjsJp").value = Math.round(gp * 0.01);
+      recalculateAll();
+    }
+
+    function recalculateAll() {
+      // Pastikan tarif dasar tersembunyi tetap sinkron
+      hitungTarifDasarLembur();
+
+      // 1. Pendapatan Tetap
+      const gp = parseNum("gajiPokok");
+      const tk = parseNum("tjKinerja");
+      const tai = parseNum("tjAnakIstri");
+      const tt = parseNum("tjTransport");
+      const tl = parseNum("tunjanganLain");
+      const totalTetap = gp + tk + tai + tt + tl;
+
+      // 2. Shift
+      const hShift2 = parseNum("hariShift2");
+      const tShift2 = parseNum("tarifShift2");
+      const subShift2 = Math.round(hShift2 * tShift2);
+
+      const hShift3 = parseNum("hariShift3");
+      const tShift3 = parseNum("tarifShift3");
+      const subShift3 = Math.round(hShift3 * tShift3);
+
+      const totalShift = subShift2 + subShift3;
+
+      // 3. Lembur
+      const jOt1 = parseJamLembur("jamOt1");
+      const rOt1 = parseNum("tarifOt1");
+      const subOt1 = Math.round(jOt1 * rOt1);
+
+      const jOt2 = parseJamLembur("jamOt2");
+      const rOt2 = parseNum("tarifOt2");
+      const subOt2 = Math.round(jOt2 * rOt2);
+
+      const jOt3 = parseJamLembur("jamOt3");
+      const rOt3 = parseNum("tarifOt3");
+      const subOt3 = Math.round(jOt3 * rOt3);
+
+      const totalJamOt = jOt1 + jOt2 + jOt3;
+      const totalOt = subOt1 + subOt2 + subOt3;
+
+      // 4. Potongan
+      const pKes = parseNum("potBpjsKes");
+      const pJht = parseNum("potBpjsJht");
+      const pJp = parseNum("potBpjsJp");
+      const pSerikat = parseNum("potSerikat");
+      const pLain = parseNum("potLain");
+      const totalPotongan = Math.round(pKes + pJht + pJp + pSerikat + pLain);
+
+      // 5. Total Bruto & Bersih
+      const totalBruto = Math.round(totalTetap + totalShift + totalOt);
+      const gajiBersih = totalBruto - totalPotongan;
+
+      // Update UI Kalkulator
+      document.getElementById("dispTotalTetap").textContent = formatRupiah(totalTetap);
+      document.getElementById("dispSubShift2").textContent = formatRupiah(subShift2);
+      document.getElementById("dispSubShift3").textContent = formatRupiah(subShift3);
+      document.getElementById("dispTotalShift").textContent = formatRupiah(totalShift);
+
+      document.getElementById("dispSubOt1").textContent = formatRupiah(subOt1);
+      document.getElementById("dispSubOt2").textContent = formatRupiah(subOt2);
+      document.getElementById("dispSubOt3").textContent = formatRupiah(subOt3);
+      document.getElementById("dispTotalJamOt").textContent = (Math.round(totalJamOt * 100) / 100) + " jam";
+      document.getElementById("dispTotalOt").textContent = formatRupiah(totalOt);
+
+      document.getElementById("dispTotalPotongan").textContent = formatRupiah(totalPotongan);
+
+      document.getElementById("sumTetap").textContent = formatRupiah(totalTetap);
+      document.getElementById("sumShift").textContent = formatRupiah(totalShift);
+      document.getElementById("sumLembur").textContent = formatRupiah(totalOt);
+      document.getElementById("sumBruto").textContent = formatRupiah(totalBruto);
+      document.getElementById("sumPotongan").textContent = "- " + formatRupiah(totalPotongan);
+      document.getElementById("sumBersih").textContent = formatRupiah(gajiBersih);
+      document.getElementById("bottomNetPay").textContent = formatRupiah(gajiBersih);
+
+      // Update Pratinjau Slip
+      const nama = document.getElementById("namaKaryawan").value || "Karyawan";
+      const nik = document.getElementById("nikKaryawan").value || "-";
+      const periode = document.getElementById("periodeGaji").value || "-";
+
+      document.getElementById("slipPeriodeText").textContent = "Periode: " + periode;
+      document.getElementById("slipNamaText").textContent = nama;
+      document.getElementById("slipNikText").textContent = nik;
+
+      document.getElementById("slipGajiPokok").textContent = formatRupiah(gp);
+      document.getElementById("slipTjKinerja").textContent = formatRupiah(tk);
+      document.getElementById("slipTjAnakIstri").textContent = formatRupiah(tai);
+      document.getElementById("slipTjTransport").textContent = formatRupiah(tt);
+      document.getElementById("slipTjLain").textContent = formatRupiah(tl);
+
+      document.getElementById("slipShift2Detail").textContent = hShift2 + " hr x " + formatRupiah(tShift2);
+      document.getElementById("slipShift2Val").textContent = formatRupiah(subShift2);
+      document.getElementById("slipShift3Detail").textContent = hShift3 + " hr x " + formatRupiah(tShift3);
+      document.getElementById("slipShift3Val").textContent = formatRupiah(subShift3);
+
+      document.getElementById("slipOt1Detail").textContent = (Math.round(jOt1 * 100) / 100) + " jam";
+      document.getElementById("slipOt1Val").textContent = formatRupiah(subOt1);
+      document.getElementById("slipOt2Detail").textContent = (Math.round(jOt2 * 100) / 100) + " jam";
+      document.getElementById("slipOt2Val").textContent = formatRupiah(subOt2);
+      document.getElementById("slipOt3Detail").textContent = (Math.round(jOt3 * 100) / 100) + " jam";
+      document.getElementById("slipOt3Val").textContent = formatRupiah(subOt3);
+
+      document.getElementById("slipTotalBruto").textContent = formatRupiah(totalBruto);
+
+      document.getElementById("slipPotBpjsKes").textContent = formatRupiah(pKes);
+      document.getElementById("slipPotBpjsJht").textContent = formatRupiah(pJht);
+      document.getElementById("slipPotBpjsJp").textContent = formatRupiah(pJp);
+      document.getElementById("slipPotSerikat").textContent = formatRupiah(pSerikat);
+      document.getElementById("slipPotLain").textContent = formatRupiah(pLain);
+      document.getElementById("slipTotalPotongan").textContent = formatRupiah(totalPotongan);
+      document.getElementById("slipGajiBersih").textContent = formatRupiah(gajiBersih);
+
+      saveStateToStorage();
+    }
+
+    function saveStateToStorage() {
+      try {
+        const state = {};
+        Object.keys(DEFAULT_STATE).forEach(key => {
+          const el = document.getElementById(key);
+          if (el) state[key] = el.value;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          applyState(DEFAULT_STATE);
+          return;
+        }
+        const saved = JSON.parse(raw);
+        applyState({ ...DEFAULT_STATE, ...saved });
+      } catch (e) {
+        applyState(DEFAULT_STATE);
+      }
+    }
+
+    function applyState(stateObj) {
+      Object.keys(DEFAULT_STATE).forEach(key => {
+        const el = document.getElementById(key);
+        if (el && stateObj[key] !== undefined) {
+          el.value = stateObj[key];
+        }
+      });
+      recalculateAll();
+    }
+
+    function resetShiftDanLembur() {
+      document.getElementById("hariShift2").value = 0;
+      document.getElementById("hariShift3").value = 0;
+      document.getElementById("jamOt1").value = "0";
+      document.getElementById("jamOt2").value = "0";
+      document.getElementById("jamOt3").value = "0";
+      recalculateAll();
+    }
+
+    function resetLemburSaja() {
+      document.getElementById("jamOt1").value = "0";
+      document.getElementById("jamOt2").value = "0";
+      document.getElementById("jamOt3").value = "0";
+      recalculateAll();
+    }
+
+    function resetSemuaDefault() {
+      localStorage.removeItem(STORAGE_KEY);
+      applyState(DEFAULT_STATE);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+
+      document.getElementById("tab-" + tabName).classList.add("active");
+      document.getElementById("panel-" + tabName).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function tutupKeyboard() {
+      if (document.activeElement) {
+        document.activeElement.blur();
+      }
+    }
+
+    // Riwayat
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderHistory() {
+      const list = getHistory();
+      document.getElementById("history-count").textContent = list.length;
+      const container = document.getElementById("historyList");
+      if (list.length === 0) {
+        container.innerHTML = '<p class="hint">Belum ada slip yang disimpan.</p>';
+        return;
+      }
+
+      container.innerHTML = list.map((item, idx) => `
+        <div class="history-item">
+          <div>
+            <div style="font-weight: 700; font-size: 13px;">${item.periode} — ${item.nama}</div>
+            <div style="font-size: 12px; color: #059669; font-weight: 700;">${item.gajiBersih}</div>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn-mini accent" onclick="muatRiwayat(${idx})">Muat</button>
+            <button type="button" class="btn-mini" onclick="hapusRiwayat(${idx})">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function simpanRiwayat() {
+      recalculateAll();
+      const list = getHistory();
+      const state = {};
+      Object.keys(DEFAULT_STATE).forEach(key => {
+        const el = document.getElementById(key);
+        if (el) state[key] = el.value;
+      });
+      list.unshift({
+        nama: state.namaKaryawan || "Karyawan",
+        periode: state.periodeGaji || "Periode",
+        gajiBersih: document.getElementById("bottomNetPay").textContent,
+        state: state
+      });
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
+      renderHistory();
+      switchTab("history");
+    }
+
+    function muatRiwayat(idx) {
+      const list = getHistory();
+      if (list[idx] && list[idx].state) {
+        applyState(list[idx].state);
+        switchTab("calc");
+      }
+    }
+
+    function hapusRiwayat(idx) {
+      const list = getHistory();
+      list.splice(idx, 1);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      renderHistory();
+    }
+
+    function hapusSemuaRiwayat() {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+    }
+
+    // Inisialisasi saat halaman dimuat (aman untuk WebView Android)
+    document.addEventListener("DOMContentLoaded", function () {
+      loadStateFromStorage();
+      renderHistory();
+    });
+    window.addEventListener("load", function () {
+      recalculateAll();
+    });
+  </script>
+</body>
+</html>
