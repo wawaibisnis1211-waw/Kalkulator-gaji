@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Kalkulator Slip Gaji</title>
+  <meta name="description" content="Aplikasi kalkulator slip gaji karyawan otomatis dengan perhitungan shift, lembur, BPJS, dan serikat pekerja." />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -1217,6 +1220,12 @@
     window.addEventListener("load", function () {
       recalculateAll();
     });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
   </script>
 </body>
 </html>
